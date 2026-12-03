@@ -60,6 +60,8 @@ final class KeyboardView: UIView {
     private var repeatTimer: Timer?
     private var builtSize = CGSize.zero
     private let trail = CAShapeLayer()
+    /// Widest the key area grows, in points.
+    private static let maxKeyboardWidth: CGFloat = 560
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -112,21 +114,26 @@ final class KeyboardView: UIView {
 
     private static func makeKeys(page: KeyboardPage, size: CGSize, showsGlobe: Bool) -> (keys: [Key], pitch: CGFloat) {
         guard size.width > 0, size.height > 0 else { return ([], 0) }
-        let pitch = size.width / 10
+        // On a wide display, such as iPhone Duo's inner screen, full-width keys
+        // would be too far apart to swipe, so the keys keep a phone-like
+        // width and sit in the centre.
+        let width = min(size.width, maxKeyboardWidth)
+        let left = (size.width - width) / 2
+        let pitch = width / 10
         let rowHeight = size.height / 4
         var keys: [Key] = []
 
         func row(_ index: Int) -> (y: CGFloat, height: CGFloat) { (CGFloat(index) * rowHeight, rowHeight) }
-        func addCharacters(_ text: String, row index: Int, startX: CGFloat, width: CGFloat) {
+        func addCharacters(_ text: String, row index: Int, startX: CGFloat, width keyWidth: CGFloat) {
             let r = row(index)
             for (i, character) in text.enumerated() {
                 keys.append(Key(kind: .character(String(character)),
-                                slot: CGRect(x: startX + CGFloat(i) * width, y: r.y, width: width, height: r.height)))
+                                slot: CGRect(x: left + startX + CGFloat(i) * keyWidth, y: r.y, width: keyWidth, height: r.height)))
             }
         }
-        func add(_ kind: KeyKind, row index: Int, x: CGFloat, width: CGFloat) {
+        func add(_ kind: KeyKind, row index: Int, x: CGFloat, width keyWidth: CGFloat) {
             let r = row(index)
-            keys.append(Key(kind: kind, slot: CGRect(x: x, y: r.y, width: width, height: r.height)))
+            keys.append(Key(kind: kind, slot: CGRect(x: left + x, y: r.y, width: keyWidth, height: r.height)))
         }
 
         let side = pitch * 1.4
@@ -136,19 +143,19 @@ final class KeyboardView: UIView {
             addCharacters("asdfghjkl", row: 1, startX: pitch / 2, width: pitch)
             add(.shift, row: 2, x: 0, width: side)
             addCharacters("zxcvbnm", row: 2, startX: pitch * 1.5, width: pitch)
-            add(.backspace, row: 2, x: size.width - side, width: side)
+            add(.backspace, row: 2, x: width - side, width: side)
         case .numbers:
             addCharacters("1234567890", row: 0, startX: 0, width: pitch)
             addCharacters("-/:;()$&@\"", row: 1, startX: 0, width: pitch)
             add(.page(.symbols), row: 2, x: 0, width: side)
-            addCharacters(".,?!'", row: 2, startX: side + pitch * 0.1, width: (size.width - 2 * side - pitch * 0.2) / 5)
-            add(.backspace, row: 2, x: size.width - side, width: side)
+            addCharacters(".,?!'", row: 2, startX: side + pitch * 0.1, width: (width - 2 * side - pitch * 0.2) / 5)
+            add(.backspace, row: 2, x: width - side, width: side)
         case .symbols:
             addCharacters("[]{}#%^*+=", row: 0, startX: 0, width: pitch)
             addCharacters("_\\|~<>€£¥•", row: 1, startX: 0, width: pitch)
             add(.page(.numbers), row: 2, x: 0, width: side)
-            addCharacters(".,?!'", row: 2, startX: side + pitch * 0.1, width: (size.width - 2 * side - pitch * 0.2) / 5)
-            add(.backspace, row: 2, x: size.width - side, width: side)
+            addCharacters(".,?!'", row: 2, startX: side + pitch * 0.1, width: (width - 2 * side - pitch * 0.2) / 5)
+            add(.backspace, row: 2, x: width - side, width: side)
         }
 
         var x: CGFloat = 0
@@ -161,8 +168,8 @@ final class KeyboardView: UIView {
         add(.mic, row: 3, x: x, width: pitch * 1.1)
         x += pitch * 1.1
         let returnWidth = pitch * 2.3
-        add(.space, row: 3, x: x, width: size.width - x - returnWidth)
-        add(.returnKey, row: 3, x: size.width - returnWidth, width: returnWidth)
+        add(.space, row: 3, x: x, width: width - x - returnWidth)
+        add(.returnKey, row: 3, x: width - returnWidth, width: returnWidth)
         return (keys, pitch)
     }
 

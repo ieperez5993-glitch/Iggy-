@@ -32,7 +32,10 @@ targets:
       properties:
         CFBundleDisplayName: Iggy
         UILaunchScreen: {}
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: Iggy listens only while you dictate, to turn your speech into text.
         NSSpeechRecognitionUsageDescription: Iggy uses speech recognition to turn your dictation into text.

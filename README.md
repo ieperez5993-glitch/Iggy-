@@ -50,6 +50,10 @@ iOS does not let keyboard extensions use the microphone. The mic key opens the I
 - `App/`: the dictation app
 - `Shared/`: app-group storage and signals used by both
 
+## iPhone Duo
+
+Both targets size themselves from their container, not the screen, so they follow the outer and inner displays as the phone opens, closes and rotates. On the wide inner display the keys stop growing at 560 points and sit in the centre so swipes stay short. This follows Apple's "Preparing your app for iPhone Duo" guidance but has not been run on a Duo or its simulator; the fold region and vertical bars are not handled specially.
+
 ## Known gaps
 
 - English only on the keyboard. No emoji page, key-press popups, haptics or long-press accents.
