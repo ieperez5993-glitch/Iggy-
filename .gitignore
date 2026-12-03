@@ -7,3 +7,4 @@ DerivedData/
 App/Info.plist
 Keyboard/Info.plist
 *.entitlements
+.anchor/
