@@ -23,6 +23,8 @@ enum AppGroup {
         static let resultTime = "resultTime"
         static let resultPending = "resultPending"
         static let errorText = "errorText"
+        /// Text the keyboard had selected when command mode was started.
+        static let commandText = "commandText"
     }
 
     static func loadSettings() -> DictationSettings {
@@ -48,6 +50,9 @@ enum AppGroup {
 enum Signal {
     /// Keyboard to app: start recording.
     static let start = "com.example.iggy.dictation.start"
+    /// Keyboard to app: start recording a spoken instruction for the text in
+    /// `AppGroup.Key.commandText`.
+    static let startCommand = "com.example.iggy.dictation.startCommand"
     /// Keyboard to app: stop recording and transcribe.
     static let stop = "com.example.iggy.dictation.stop"
     /// App to keyboard: a transcript is waiting in the shared defaults.
