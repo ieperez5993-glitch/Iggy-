@@ -1,0 +1,75 @@
+# Generate the Xcode project with XcodeGen: `brew install xcodegen && xcodegen`
+name: Iggy
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  IggyCore:
+    path: Packages/IggyCore
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""   # your Apple team ID
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Iggy:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - package: IggyCore
+        product: DictationCore
+      - target: IggyKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.iggy
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Iggy
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: Iggy listens only while you dictate, to turn your speech into text.
+        NSSpeechRecognitionUsageDescription: Iggy uses speech recognition to turn your dictation into text.
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.iggy
+            CFBundleURLSchemes: [iggy]
+    entitlements:
+      path: App/Iggy.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.iggy]
+  IggyKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard, Shared]
+    dependencies:
+      - package: IggyCore
+        product: SwipeCore
+      - package: IggyCore
+        product: DictationCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.iggy.keyboard
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Iggy
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: true
+    entitlements:
+      path: Keyboard/IggyKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.iggy]

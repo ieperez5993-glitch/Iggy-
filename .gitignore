@@ -4,3 +4,6 @@
 xcuserdata/
 DerivedData/
 .DS_Store
+App/Info.plist
+Keyboard/Info.plist
+*.entitlements
